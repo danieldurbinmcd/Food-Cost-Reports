@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Georgia — FOB & Inventory Stat Analysis April 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0f2347;--navy2:#1a3a6b;--gold:#e8c97a;--gold2:#c9a227;
+  --white:#ffffff;--offwhite:#f8f7f4;--border:#d3d1c7;--muted:#5f5e5a;
+  --green:#1a7a4a;--green-bg:#d6f0e0;--green-lt:#eaf7d6;
+  --amber:#b87a00;--amber-bg:#fef0c8;
+  --red:#c0392b;--red-bg:#ffd6d8;--red-lt:#faece7;
+  --text:#2c2c2a;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--offwhite);color:var(--text);}
+
+.header{background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 100%);padding:26px 32px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 4px 20px rgba(15,35,71,0.4);}
+.header h1{font-family:'DM Serif Display',serif;font-size:24px;color:var(--white);margin-bottom:4px;}
+.header p{font-size:12px;color:#a8c4e8;letter-spacing:.04em;}
+.header-badge{background:linear-gradient(135deg,var(--gold) 0%,var(--gold2) 100%);color:var(--navy);font-weight:700;font-size:11px;padding:6px 14px;border-radius:20px;letter-spacing:.06em;text-transform:uppercase;}
+
+.page{max-width:1200px;margin:0 auto;padding:28px 24px 60px;}
+
+/* Nav tabs */
+.page-tabs{display:flex;gap:3px;margin-bottom:24px;background:var(--navy);border:1px solid #2a5298;border-radius:12px;padding:5px;box-shadow:0 4px 15px rgba(15,35,71,0.3);}
+.page-tab{flex:1;text-align:center;padding:9px 10px;font-size:12px;font-weight:600;border-radius:8px;cursor:pointer;color:#a8c4e8;transition:all .2s;border:none;background:transparent;font-family:inherit;letter-spacing:.02em;}
+.page-tab.active{background:linear-gradient(135deg,var(--gold) 0%,var(--gold2) 100%);color:var(--navy);font-weight:700;box-shadow:0 2px 8px rgba(232,201,122,0.4);}
+.tab-page{display:none;}
+.tab-page.active{display:block;}
+
+/* Summary cards */
+.summary-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px;}
+.s-card{background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 100%);border:1px solid #2a5298;border-radius:12px;padding:16px 18px;box-shadow:0 4px 15px rgba(15,35,71,0.2);}
+.s-lbl{font-size:11px;color:var(--gold);text-transform:uppercase;letter-spacing:.08em;font-weight:600;margin-bottom:6px;}
+.s-val{font-size:26px;font-weight:700;color:var(--white);font-family:'DM Mono',monospace;line-height:1.2;}
+.s-sub{font-size:11px;color:#a8c4e8;margin-top:4px;}
+
+.sec-title{font-family:'DM Serif Display',serif;font-size:18px;color:var(--navy);margin-bottom:14px;padding-bottom:8px;border-bottom:2px solid var(--gold2);}
+
+/* Table */
+.card{background:#fff;border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:24px;}
+table{width:100%;border-collapse:collapse;font-size:12px;}
+thead tr{background:var(--navy);}
+thead th{padding:9px 12px;text-align:left;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--gold);white-space:nowrap;}
+thead th.r{text-align:right;}
+thead th.c{text-align:center;}
+tbody tr{border-top:1px solid var(--border);}
+tbody tr:hover{background:#f8f7f4;}
+tbody td{padding:9px 12px;font-size:12px;vertical-align:middle;}
+tbody td.r{text-align:right;font-family:'DM Mono',monospace;}
+tbody td.c{text-align:center;}
+tfoot tr{background:var(--navy);border-top:2px solid var(--gold2);}
+tfoot td{padding:9px 12px;font-size:11px;font-weight:700;color:var(--gold);font-family:'DM Mono',monospace;}
+
+/* Status badges */
+.status{display:inline-block;padding:3px 9px;border-radius:10px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;}
+.s-urgent{background:var(--red-bg);color:var(--red);}
+.s-over{background:var(--amber-bg);color:var(--amber);}
+.s-ok{background:var(--green-bg);color:var(--green);}
+.s-none{background:#f0ede8;color:var(--muted);}
+
+/* Variance bar */
+.var-bar{display:flex;align-items:center;gap:6px;}
+.bar-track{width:80px;height:6px;background:#e8e6e0;border-radius:3px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:3px;}
+.bar-red{background:var(--red);}
+.bar-amber{background:var(--amber);}
+.bar-green{background:var(--green);}
+
+/* Highlight col */
+.fob-col{background:linear-gradient(135deg,#0f2347 0%,#1a3a6b 100%);color:#e8c97a;font-family:'DM Mono',monospace;font-weight:700;font-size:13px;border-left:2px solid #e8c97a;border-right:2px solid #e8c97a;}
+.fob-hdr{background:#e8c97a!important;color:#0f2347!important;border-left:2px solid #c9a227;border-right:2px solid #c9a227;}
+.fob-foot{background:#e8c97a!important;color:#0f2347!important;border-left:2px solid #c9a227;border-right:2px solid #c9a227;}
+
+/* Stat items */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;}
+.stat-item{background:#fff;border:1px solid var(--border);border-radius:8px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;}
+.stat-item-name{font-size:13px;font-weight:600;color:var(--text);}
+.stat-item-id{font-size:10px;color:var(--muted);margin-top:2px;font-family:'DM Mono',monospace;}
+.stat-item-amt{font-family:'DM Mono',monospace;font-size:14px;font-weight:700;color:var(--red);}
+.stat-item-pct{font-size:10px;color:var(--muted);text-align:right;margin-top:2px;}
+
+/* Analysis cards */
+.analysis-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;}
+.analysis-card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:18px;}
+.analysis-card h4{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border);}
+.analysis-card.red h4{color:var(--red);}
+.analysis-card.amber h4{color:var(--amber);}
+.analysis-card.green h4{color:var(--green);}
+.analysis-card.navy h4{color:var(--navy);}
+.analysis-item{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #f0ede8;}
+.analysis-item:last-child{border-bottom:none;}
+.ai-loc{font-family:'DM Mono',monospace;font-size:12px;font-weight:600;color:var(--text);}
+.ai-detail{font-size:10px;color:var(--muted);margin-top:1px;}
+.ai-val{font-family:'DM Mono',monospace;font-size:12px;font-weight:700;}
+
+/* Insights */
+.insight-box{background:#fff;border:1px solid var(--border);border-radius:12px;padding:20px 24px;margin-bottom:24px;}
+.insight-box.red{border-left:4px solid var(--red);}
+.insight-box.amber{border-left:4px solid var(--amber);}
+.insight-box.green{border-left:4px solid var(--green);}
+.insight-box h3{font-family:'DM Serif Display',serif;font-size:15px;margin-bottom:10px;}
+.insight-box.red h3{color:var(--red);}
+.insight-box.amber h3{color:var(--amber);}
+.insight-box.green h3{color:var(--green);}
+.insight-box p{font-size:13px;line-height:1.8;color:#444;margin-bottom:8px;}
+.insight-box ul{margin-left:18px;}
+.insight-box li{font-size:13px;line-height:1.9;color:#444;}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>Georgia — FOB &amp; Inventory Stat Analysis</h1>
+    <p>April 2026 &nbsp;·&nbsp; 20 Locations &nbsp;·&nbsp; Food Over Base and Inventory Variance Review</p>
+  </div>
+  <div class="header-badge">April 2026</div>
+</div>
+
+<div class="page">
+
+  <!-- Tabs -->
+  <div class="page-tabs">
+    <button class="page-tab active" onclick="showPage('fob',this)">Food Over Base</button>
+    <button class="page-tab" onclick="showPage('stat',this)">Inventory Stat</button>
+    <button class="page-tab" onclick="showPage('analysis',this)">Analysis &amp; Actions</button>
+  </div>
+
+  <!-- ══ PAGE 1: FOB ══ -->
+  <div class="tab-page active" id="page-fob">
+
+    <div class="summary-strip">
+      <div class="s-card">
+        <div class="s-lbl">Portfolio FOB %</div>
+        <div class="s-val">4.44%</div>
+        <div class="s-sub">Target: 3.23% — Over by +1.21%</div>
+      </div>
+      <div class="s-card">
+        <div class="s-lbl">Total FOB $</div>
+        <div class="s-val">$243K</div>
+        <div class="s-sub">Above base food cost</div>
+      </div>
+      <div class="s-card">
+        <div class="s-lbl">Portfolio P&amp;L Food %</div>
+        <div class="s-val">27.28%</div>
+        <div class="s-sub">Portfolio Stat Var: 1.66%</div>
+      </div>
+      <div class="s-card">
+        <div class="s-lbl">Urgent Locations</div>
+        <div class="s-val">7</div>
+        <div class="s-sub">FOB &gt;1% over target</div>
+      </div>
+    </div>
+
+    <div class="sec-title">FOB Detail by Location — April 2026</div>
+    <div class="card">
+      <table>
+        <thead>
+          <tr>
+            <th>Location</th>
+            <th class="r">P&amp;L Food %</th>
+            <th class="r">Base Food %</th>
+            <th class="r fob-hdr">FOB %</th>
+            <th class="r">Target FOB %</th>
+            <th class="r">Variance</th>
+            <th class="r">Stat Var %</th>
+            <th class="r">Raw Waste %</th>
+            <th class="r">Condiment %</th>
+            <th class="r">Disc/Cpn %</th>
+            <th class="r">FOB $</th>
+            <th class="c">Status</th>
+          </tr>
+        </thead>
+        <tbody id="fobBody"></tbody>
+        <tfoot>
+          <tr>
+            <td>Portfolio Total</td>
+            <td class="r">27.28%</td>
+            <td class="r">21.99%</td>
+            <td class="r fob-foot">4.44%</td>
+            <td class="r">3.23%</td>
+            <td class="r" style="color:#ff6b6b;">+1.21%</td>
+            <td class="r">1.66%</td>
+            <td class="r">0.48%</td>
+            <td class="r">2.00%</td>
+            <td class="r">0.84%</td>
+            <td class="r">$242,994</td>
+            <td></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+  </div>
+
+  <!-- ══ PAGE 2: INVENTORY STAT ══ -->
+  <div class="tab-page" id="page-stat">
+
+    <div class="summary-strip">
+      <div class="s-card">
+        <div class="s-lbl">Total Stat Variance $</div>
+        <div class="s-val">-$91K</div>
+        <div class="s-sub">Total inventory shortfall</div>
+      </div>
+      <div class="s-card">
+        <div class="s-lbl">% of Net Sales</div>
+        <div class="s-val">-1.67%</div>
+        <div class="s-sub">Net Sales: $5.47M</div>
+      </div>
+      <div class="s-card">
+        <div class="s-lbl">Top Variance Item</div>
+        <div class="s-val" style="font-size:16px;">Beef</div>
+        <div class="s-sub">-$9,110 | Item 5-86</div>
+      </div>
+      <div class="s-card">
+        <div class="s-lbl">Items with + Variance</div>
+        <div class="s-val">9</div>
+        <div class="s-sub">Over-inventoried items</div>
+      </div>
+    </div>
+
+    <div class="sec-title">Top Inventory Variance Items — April 2026</div>
+    <div class="stat-grid" id="statGrid"></div>
+
+    <div class="sec-title">All Items with Negative Variance</div>
+    <div class="card">
+      <table>
+        <thead>
+          <tr>
+            <th>Item #</th>
+            <th>Description</th>
+            <th class="r">Used Diff</th>
+            <th class="r fob-hdr">$ Variance</th>
+            <th class="r">% Net Sales</th>
+            <th class="r">Yield</th>
+          </tr>
+        </thead>
+        <tbody id="statBody"></tbody>
+        <tfoot>
+          <tr>
+            <td colspan="2">Total</td>
+            <td class="r">—</td>
+            <td class="r fob-foot">-$91,118</td>
+            <td class="r">-1.67%</td>
+            <td class="r">—</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+  </div>
+
+  <!-- ══ PAGE 3: ANALYSIS ══ -->
+  <div class="tab-page" id="page-analysis">
+
+    <div class="insight-box red">
+      <h3>🚨 Critical — 31329 (431 North): FOB 6.65% vs Target 2.97%</h3>
+      <p>The highest FOB in the portfolio at 6.65% — 3.68 percentage points above target. The primary driver is Stat Var at 3.55%, which is the highest in the portfolio and nearly 3× the target of 0.50%. This indicates a serious inventory counting accuracy problem combined with high condiment usage at 2.26% and high P&L food cost at 29.58%. This location needs an immediate physical inventory audit and corrective order process review.</p>
+      <ul>
+        <li><strong>Stat Var 3.55%</strong> — highest in portfolio, target 0.50% — urgent inventory accuracy intervention</li>
+        <li><strong>P&L Food % 29.58%</strong> — highest in portfolio, nearly 2% above portfolio avg</li>
+        <li><strong>Condiment % 2.26%</strong> — above average, portion control needed</li>
+        <li><strong>Action:</strong> Full physical inventory count, review ordering process, portion control training</li>
+      </ul>
+    </div>
+
+    <div class="insight-box red">
+      <h3>🚨 Critical — 11822 (Buena Vista): FOB 5.43%, FOB $ $19,249</h3>
+      <p>The highest absolute FOB dollar amount in the portfolio at $19,249 — driven primarily by Stat Var at 2.59%, which suggests significant inventory accuracy issues. At 5.43% FOB vs a 3.17% target, this location is contributing disproportionately to portfolio food cost. Disc/Coupon at 0.87% and Condiment at 2.28% are also elevated.</p>
+      <ul>
+        <li><strong>FOB $ $19,249</strong> — highest dollar impact in the portfolio</li>
+        <li><strong>Stat Var 2.59%</strong> — 2nd highest in portfolio, target 0.50%</li>
+        <li><strong>Action:</strong> Physical inventory audit, review ordering accuracy, discount/coupon process review</li>
+      </ul>
+    </div>
+
+    <div class="insight-box amber">
+      <h3>⚠ Elevated — 02435, 02066, 10521: FOB 5.0–5.7%</h3>
+      <p>Three locations running FOB between 5.0% and 5.75% — all significantly above portfolio target. 02435 US 280 Bypass has the highest raw waste at 0.78% and condiments at 2.32%. 02066 Commerce has the 2nd highest Stat Var at 2.68% and the highest P&L food % among this group at 28.33%. 10521 Stadium is 1.66% over its target of 3.35%.</p>
+      <ul>
+        <li><strong>02435 Raw Waste 0.78%</strong> — highest in portfolio — production planning and hold time discipline</li>
+        <li><strong>02066 Stat Var 2.68%</strong> — 2nd highest portfolio — inventory counting accuracy</li>
+        <li><strong>10521 FOB 5.01% vs target 3.35%</strong> — +1.66% — full component review needed</li>
+      </ul>
+    </div>
+
+    <div class="insight-box amber">
+      <h3>⚠ Stat Var Portfolio-Wide: 1.66% vs Target 0.59%</h3>
+      <p>The portfolio Stat Var is 2.8× the target. This is the single largest driver of the FOB gap. Stat Var at this level means inventory counts are significantly off — either product is being used but not recorded, counted inaccurately, or there are waste and theft issues not captured elsewhere. Every 0.1% of Stat Var across the portfolio equals approximately $5,470 in unexplained cost.</p>
+      <ul>
+        <li>Worst: 31329 (3.55%), 02066 (2.68%), 11822 (2.59%), 05031 (2.16%), 02435 (1.98%)</li>
+        <li><strong>Action for all locations:</strong> Establish weekly inventory count discipline, verify count accuracy on top 10 variance items (Beef, Ice Cream Mix, Sweetener, McNuggets, Bacon)</li>
+      </ul>
+    </div>
+
+    <div class="sec-title" style="margin-top:8px;">Performance by Category</div>
+    <div class="analysis-grid">
+
+      <div class="analysis-card red">
+        <h4>🚨 Highest FOB % — Urgent</h4>
+        <div class="analysis-item"><div><div class="ai-loc">31329 — 431 North</div><div class="ai-detail">StatVar 3.55% · Target 2.97%</div></div><div class="ai-val" style="color:var(--red);">6.65%</div></div>
+        <div class="analysis-item"><div><div class="ai-loc">02066 — Commerce</div><div class="ai-detail">StatVar 2.68% · No target set</div></div><div class="ai-val" style="color:var(--red);">5.74%</div></div>
+        <div class="analysis-item"><div><div class="ai-loc">11822 — Buena Vista</div><div class="ai-detail">StatVar 2.59% · Target 3.17%</div></div><div class="ai-val" style="color:var(--red);">5.43%</div></div>
+        <div class="analysis-item"><div><div class="ai-loc">02435 — US 280 Bypass</div><div class="ai-detail">RawWaste 0.78% · Target 2.97%</div></div><div class="ai-val" style="color:var(--red);">5.45%</div></div>
+        <div class="analysis-item"><div><div class="ai-loc">10521 — Stadium</div><div class="ai-detail">StatVar 1.93% · Target 3.35%</div></div><div class="ai-val" style="color:var(--red);">5.01%</div></div>
+      </div>
+
+      <div class="analysis-card green">
+        <h4>✓ Lowest FOB % — Best Performers</h4>
+        <div class="analysis-item"><div><div class="ai-loc">24343 — N Veterans</div><div class="ai-detail">Target 3.12% · On track</div></div><div class="ai-val" style="color:var(--green);">3.58%</div></div>
+        <div class="analysis-item"><div><div class="ai-loc">25063 — Lees Crossing</div><div class="ai-detail">Target 3.25% · Near target</div></div><div class="ai-val" style="color:var(--green);">3.85%</div></div>
+        <div class="analysis-item"><div><div class="ai-loc">15069 — Bradley Park</div><div class="ai-detail">Target 3.03% · Near target</div></div><div class="ai-val" style="color:var(--green);">3.87%</div></div>
+        <div class="analysis-item"><div><div class="ai-loc">455 — Macon Rd</div><div class="ai-detail">Target 3.57% · Near target</div></div><div class="ai-val" style="color:var(--green);">3.82%</div></div>
+        <div class="analysis-item"><div><div class="ai-loc">24344 — Ladonia</div><div class="ai-detail">Target 2.97% · Slightly over</div></div><div class="ai-val" style="color:var(--green);">3.90%</div></div>
+      </div>
+
+      <div class="analysis-card red">
+        <h4>📦 Highest Stat Var % — Inventory Accuracy</h4>
+        <div class="analysis-item"><div><div class="ai-loc">31329 — 431 North</div><div class="ai-detail">Target 0.50%</div></div><div class="ai-val" style="color:var(--red);">3.55%</div></div>
+        <div class="analysis-item"><div><div class="ai-loc">02066 — Commerce</div><div class="ai-detail">No target set</div></div><div class="ai-val" style="color:var(--red);">2.68%</div></div>
+        <div class="analysis-item"><div><div class="ai-loc">11822 — Buena Vista</div><div class="ai-detail">Target 0.50%</div></div><div class="ai-val" style="color:var(--red);">2.59%</div></div>
+        <div class="analysis-item"><div><div class="ai-loc">05031 — Airport</div><div class="ai-detail">Target 1.56%</div></div><div class="ai-val" style="color:var(--amber);">2.16%</div></div>
+        <div class="analysis-item"><div><div class="ai-loc">02435 — US 280 Bypass</div><div class="ai-detail">Target 0.50%</div></div><div class="ai-val" style="color:var(--red);">1.98%</div></div>
+      </div>
+
+      <div class="analysis-card amber">
+        <h4>🗑 Highest Raw Waste % — Production Discipline</h4>
+        <div class="analysis-item"><div><div class="ai-loc">02435 — US 280 Bypass</div><div class="ai-detail">Target 0.35%</div></div><div class="ai-val" style="color:var(--red);">0.78%</div></div>
+        <div class="analysis-item"><div><div class="ai-loc">24344 — Ladonia</div><div class="ai-detail">Target 0.35%</div></div><div class="ai-val" style="color:var(--red);">0.77%</div></div>
+        <div class="analysis-item"><div><div class="ai-loc">11915 — Manchester</div><div class="ai-detail">Target 0.20%</div></div><div class="ai-val" style="color:var(--red);">0.71%</div></div>
+        <div class="analysis-item"><div><div class="ai-loc">11362 — Milgen Rd</div><div class="ai-detail">Target 0.50%</div></div><div class="ai-val" style="color:var(--amber);">0.64%</div></div>
+        <div class="analysis-item"><div><div class="ai-loc">15069 — Bradley Park</div><div class="ai-detail">Target 0.35%</div></div><div class="ai-val" style="color:var(--amber);">0.60%</div></div>
+      </div>
+
+    </div>
+
+    <div class="insight-box green">
+      <h3>✓ Best in Class — 24343 N. Veterans &amp; 25063 Lees Crossing</h3>
+      <p>24343 N. Veterans leads the portfolio with the lowest FOB at 3.58% — near their 3.12% target — with the lowest condiment % (1.70%), lowest P&L food % (25.99%), and controlled Stat Var at 1.57%. 25063 Lees Crossing runs 3.85% FOB near their 3.25% target with balanced metrics across all categories. These two locations should be the benchmark for the portfolio. The question for all supervisors: what are these GMs doing differently with inventory counts, production planning, and condiment controls?</p>
+    </div>
+
+    <div class="insight-box amber">
+      <h3>📋 Inventory Stat — Top 3 Actions for May</h3>
+      <p>The portfolio inventory stat variance of -$91,118 (-1.67% of net sales) is driven by 10 items that account for the majority of the gap. These are not random — they are the highest-volume proteins and beverages, suggesting systematic counting or portion control issues rather than isolated incidents.</p>
+      <ul>
+        <li><strong>100% Pure Beef (-$9,110):</strong> Highest variance item — review beef usage vs recorded, check hold times, waste recording discipline</li>
+        <li><strong>Ice Cream Mix (-$5,750):</strong> High yield item with significant variance — machine calibration and portion size consistency review</li>
+        <li><strong>Sweetener for Beverages (-$4,570):</strong> Suggests beverage dispensing calibration or unrecorded usage — review all beverage equipment</li>
+        <li><strong>Chicken McNuggets (-$4,196):</strong> High-velocity item — review piece counts, hold time compliance, and waste recording</li>
+        <li><strong>Bacon (-$3,476):</strong> Check strip count per package on delivery and review cooking yield standards</li>
+      </ul>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+function showPage(id,btn){
+  document.querySelectorAll('.tab-page').forEach(function(p){p.classList.remove('active');});
+  document.querySelectorAll('.page-tab').forEach(function(t){t.classList.remove('active');});
+  document.getElementById('page-'+id).classList.add('active');
+  if(btn){btn.classList.add('active');}
+}
+
+var fobData = [
+  {loc:'455 - Macon Rd',        pl:27.05,base:22.38,fob:3.82,sv:1.12,rw:0.48,comp:0.19,cond:1.88,disc:0.86,unexp:-0.01,fob_d:10160,tgt:3.57},
+  {loc:'02066 - Commerce',      pl:28.33,base:21.86,fob:5.74,sv:2.68,rw:0.57,comp:0.12,cond:2.32,disc:0.72,unexp:-0.03,fob_d:13289,tgt:0},
+  {loc:'02435 - US 280 Bypass', pl:28.82,base:22.50,fob:5.45,sv:1.98,rw:0.78,comp:0.25,cond:2.32,disc:0.87,unexp:0.01, fob_d:11987,tgt:2.97},
+  {loc:'03895 - Valley',        pl:26.99,base:22.35,fob:3.89,sv:1.63,rw:0.16,comp:0.26,cond:1.79,disc:0.75,unexp:-0.03,fob_d:13059,tgt:2.97},
+  {loc:'05031 - Airport',       pl:27.85,base:21.98,fob:5.02,sv:2.16,rw:0.50,comp:0.16,cond:2.01,disc:0.85,unexp:-0.02,fob_d:11741,tgt:4.51},
+  {loc:'06080 - Victory Dr',    pl:27.65,base:22.85,fob:3.94,sv:1.27,rw:0.42,comp:0.22,cond:1.96,disc:0.87,unexp:-0.02,fob_d:16358,tgt:3.17},
+  {loc:'07562 - 4th Ave',       pl:26.93,base:22.02,fob:4.04,sv:1.06,rw:0.57,comp:0.21,cond:2.09,disc:0.87,unexp:-0.01,fob_d:12002,tgt:0},
+  {loc:'10521 - Stadium',       pl:28.13,base:22.22,fob:5.01,sv:1.93,rw:0.54,comp:0.10,cond:2.30,disc:0.90,unexp:-0.06,fob_d:11613,tgt:3.35},
+  {loc:'11362 - Milgen Rd',     pl:27.48,base:21.91,fob:4.66,sv:1.64,rw:0.64,comp:0.22,cond:2.00,disc:0.92,unexp:0.00, fob_d:12334,tgt:3.30},
+  {loc:'11743 - Whitesville',   pl:27.06,base:22.07,fob:4.21,sv:1.44,rw:0.41,comp:0.22,cond:2.10,disc:0.78,unexp:-0.02,fob_d:12112,tgt:0},
+  {loc:'11822 - Buena Vista',   pl:27.99,base:21.68,fob:5.43,sv:2.59,rw:0.26,comp:0.22,cond:2.28,disc:0.87,unexp:0.00, fob_d:19249,tgt:3.17},
+  {loc:'11915 - Manchester',    pl:27.51,base:22.09,fob:4.52,sv:1.20,rw:0.71,comp:0.38,cond:1.99,disc:0.90,unexp:-0.03,fob_d:11617,tgt:3.11},
+  {loc:'15069 - Bradley Park',  pl:26.08,base:21.36,fob:3.87,sv:1.12,rw:0.60,comp:0.20,cond:1.86,disc:0.85,unexp:-0.02,fob_d:10167,tgt:3.03},
+  {loc:'19461 - East Main',     pl:26.82,base:21.88,fob:4.15,sv:1.75,rw:0.45,comp:0.13,cond:1.73,disc:0.79,unexp:-0.04,fob_d:9176, tgt:0},
+  {loc:'24343 - N Veterans',    pl:25.99,base:21.57,fob:3.58,sv:1.57,rw:0.22,comp:0.11,cond:1.70,disc:0.83,unexp:-0.06,fob_d:11269,tgt:3.12},
+  {loc:'24344 - Ladonia',       pl:26.74,base:21.86,fob:3.90,sv:0.99,rw:0.77,comp:0.28,cond:1.74,disc:0.98,unexp:0.04, fob_d:8755, tgt:2.97},
+  {loc:'25063 - Lees Crossing', pl:26.40,base:21.78,fob:3.85,sv:1.02,rw:0.57,comp:0.12,cond:1.94,disc:0.78,unexp:-0.01,fob_d:10816,tgt:3.25},
+  {loc:'31329 - 431 North',     pl:29.58,base:22.07,fob:6.65,sv:3.55,rw:0.29,comp:0.29,cond:2.26,disc:0.86,unexp:-0.01,fob_d:12036,tgt:2.97},
+  {loc:'33945 - Lafayette',     pl:27.26,base:22.10,fob:4.36,sv:1.62,rw:0.52,comp:0.12,cond:2.04,disc:0.79,unexp:-0.06,fob_d:10707,tgt:2.97},
+  {loc:'35634 - Flat Rock',     pl:26.27,base:21.19,fob:4.22,sv:1.76,rw:0.44,comp:0.12,cond:1.82,disc:0.86,unexp:0.00, fob_d:14546,tgt:3.30},
+];
+
+var tbody = document.getElementById('fobBody');
+fobData.forEach(function(r){
+  var has_tgt = r.tgt > 0;
+  var vari = has_tgt ? Math.round((r.fob - r.tgt)*100)/100 : null;
+  var status, scls;
+  if(!has_tgt){status='No Target';scls='s-none';}
+  else if(vari > 1.0){status='Urgent';scls='s-urgent';}
+  else if(vari > 0){status='Over';scls='s-over';}
+  else{status='On Target';scls='s-ok';}
+  var vari_str = vari !== null ? (vari > 0 ? '+' : '') + vari.toFixed(2) + '%' : '—';
+  var vari_col = vari !== null ? (vari > 1 ? 'color:var(--red);font-weight:700;' : vari > 0 ? 'color:var(--amber);font-weight:600;' : 'color:var(--green);') : '';
+  var sv_col = r.sv > 2.0 ? 'color:var(--red);font-weight:700;' : r.sv > 1.0 ? 'color:var(--amber);font-weight:600;' : '';
+  var rw_col = r.rw > 0.6 ? 'color:var(--red);font-weight:700;' : r.rw > 0.4 ? 'color:var(--amber);' : '';
+  var tr = document.createElement('tr');
+  tr.innerHTML =
+    '<td style="font-family:DM Mono,monospace;font-weight:600;font-size:12px;">'+r.loc+'</td>'+
+    '<td class="r">'+r.pl.toFixed(2)+'%</td>'+
+    '<td class="r">'+r.base.toFixed(2)+'%</td>'+
+    '<td class="r fob-col">'+r.fob.toFixed(2)+'%</td>'+
+    '<td class="r">'+(has_tgt ? r.tgt.toFixed(2)+'%' : '—')+'</td>'+
+    '<td class="r" style="'+vari_col+'">'+vari_str+'</td>'+
+    '<td class="r" style="'+sv_col+'">'+r.sv.toFixed(2)+'%</td>'+
+    '<td class="r" style="'+rw_col+'">'+r.rw.toFixed(2)+'%</td>'+
+    '<td class="r">'+r.cond.toFixed(2)+'%</td>'+
+    '<td class="r">'+r.disc.toFixed(2)+'%</td>'+
+    '<td class="r">$'+r.fob_d.toLocaleString()+'</td>'+
+    '<td class="c"><span class="status '+scls+'">'+status+'</span></td>';
+  tbody.appendChild(tr);
+});
+
+// Stat items
+var statItems = [
+  {id:'5-86',      desc:'100% Pure Beef',           used_diff:-21380, dollar:-9109.96, pct:-0.17, yield:18.98},
+  {id:'6294-54',   desc:'Ice Cream Mix',             used_diff:-317.77,dollar:-5750.31, pct:-0.11, yield:997.34},
+  {id:'10726-0',   desc:'Sweetener for Beverages',   used_diff:-565.64,dollar:-4570.11, pct:-0.08, yield:1983.86},
+  {id:'407-958',   desc:'Chicken McNuggets',          used_diff:-42827, dollar:-4196.16, pct:-0.08, yield:19.47},
+  {id:'507-9',     desc:'Bacon Strips',               used_diff:-9477.5,dollar:-3476.15, pct:-0.06, yield:17.23},
+  {id:'4-849',     desc:'Fries / Natural Cut',        used_diff:-579.14,dollar:-3182.85, pct:-0.06, yield:1751.02},
+  {id:'1-705',     desc:'Regular Buns',               used_diff:-16037, dollar:-2543.44, pct:-0.05, yield:19.03},
+  {id:'2448-48',   desc:'Sausage Gravy',              used_diff:-274.82,dollar:-2371.23, pct:-0.04, yield:229.99},
+  {id:'168-2',     desc:'Sprite',                     used_diff:-267.4, dollar:-2365.53, pct:-0.04, yield:1499.62},
+  {id:'6-465',     desc:'4:1 Beef Patty',             used_diff:-1853.5,dollar:-2250.62, pct:-0.04, yield:19.61},
+];
+
+var grid = document.getElementById('statGrid');
+statItems.forEach(function(r){
+  var div = document.createElement('div');
+  div.className = 'stat-item';
+  div.innerHTML =
+    '<div><div class="stat-item-name">'+r.desc+'</div><div class="stat-item-id">Item '+r.id+'</div></div>'+
+    '<div style="text-align:right;"><div class="stat-item-amt">$'+r.dollar.toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:0})+'</div>'+
+    '<div class="stat-item-pct">'+r.pct+'% net sales</div></div>';
+  grid.appendChild(div);
+});
+
+// Full stat table
+var allStatItems = [
+  ['5-86','100% Pure Beef',-21380,-9109.96,-0.17,18.98],
+  ['6294-54','Ice Cream Mix',-317.77,-5750.31,-0.11,997.34],
+  ['10726-0','Sweetener for Beverages',-565.64,-4570.11,-0.08,1983.86],
+  ['407-958','Chicken McNuggets',-42827,-4196.16,-0.08,19.47],
+  ['507-9','Bacon Strips',-9477.5,-3476.15,-0.06,17.23],
+  ['4-849','Fries / Natural Cut',-579.14,-3182.85,-0.06,1751.02],
+  ['1-705','Regular Buns',-16037,-2543.44,-0.05,19.03],
+  ['2448-48','Sausage Gravy',-274.82,-2371.23,-0.04,229.99],
+  ['168-2','Sprite',-267.4,-2365.53,-0.04,1499.62],
+  ['6-465','4:1 Beef Patty',-1853.5,-2250.62,-0.04,19.61],
+  ['1637-95','Chicken McCrispy Patty',-5953,-2026.80,-0.04,18.77],
+  ['6008-9','Frappe Base Caramel',-83.58,-2026.21,-0.04,4480.30],
+  ['2649-16','Chocolate Chip Cookie',-9046,-1951.98,-0.04,17.12],
+  ['13-350','American Cheese',-27522.5,-1857.02,-0.03,19.11],
+  ['8549-20','Apple Slices',-5389,-1835.19,-0.04,1.42],
+  ['28-246','Slivered Onions',-744.35,-1687.13,-0.03,771],
+  ['10537-4','Breaded Chicken',-4170,-1687.12,-0.03,17.60],
+  ['11671-49','McCrispy Filet',-1545,-1592.73,-0.03,18.83],
+  ['5906-9','Frappe Base Mocha',-57.27,-1512.09,-0.03,4148.11],
+  ['255-12','Caramel Drizzle',-538.79,-1489.64,-0.03,102.48],
+];
+
+var statBody = document.getElementById('statBody');
+allStatItems.forEach(function(r){
+  var tr = document.createElement('tr');
+  var sev = r[3] < -4000 ? 'color:var(--red);font-weight:700;' : r[3] < -2000 ? 'color:var(--amber);font-weight:600;' : '';
+  tr.innerHTML =
+    '<td style="font-family:DM Mono,monospace;font-size:11px;color:var(--muted);">'+r[0]+'</td>'+
+    '<td style="font-weight:600;">'+r[1]+'</td>'+
+    '<td class="r" style="color:var(--muted);">'+r[2].toLocaleString()+'</td>'+
+    '<td class="r fob-col" style="'+sev+'">$'+r[3].toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+'</td>'+
+    '<td class="r" style="color:var(--muted);">'+r[4]+'%</td>'+
+    '<td class="r" style="color:var(--muted);">'+r[5]+'</td>';
+  statBody.appendChild(tr);
+});
+</script>
+</body>
+</html>
