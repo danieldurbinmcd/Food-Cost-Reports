@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ROP Ordering Practices Dashboard - April 2026</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f2f5; margin: 0; padding: 20px; color: #333; }
+        .container { max-width: 1100px; margin: auto; }
+        .header { background-color: #2e7d32; color: white; padding: 25px; border-radius: 8px 8px 0 0; text-align: center; border-bottom: 5px solid #a5d6a7; }
+        .kpi-row { display: flex; gap: 15px; margin: 20px 0; }
+        .kpi-card { background: white; padding: 20px; border-radius: 8px; flex: 1; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.1); border-top: 4px solid #81c784; }
+        .kpi-value { font-size: 28px; font-weight: bold; color: #1b5e20; }
+        .kpi-label { font-size: 14px; color: #666; margin-top: 5px; text-transform: uppercase; letter-spacing: 1px; }
+        .section { background: white; padding: 25px; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        h2 { color: #1b5e20; border-bottom: 2px solid #a5d6a7; padding-bottom: 10px; margin-top: 0; }
+        .action-item { display: flex; align-items: flex-start; border-left: 5px solid #2e7d32; padding: 15px; margin: 15px 0; background-color: #f1f8e9; border-radius: 0 4px 4px 0; }
+        .ref-tag { background: #2e7d32; color: white; padding: 4px 10px; border-radius: 4px; font-weight: bold; margin-right: 15px; font-size: 14px; min-width: 35px; text-align: center; }
+        .action-content strong { color: #333; display: block; margin-bottom: 5px; font-size: 18px; }
+        .location-badge { display: inline-block; background: #e8f5e9; color: #2e7d32; padding: 2px 8px; border-radius: 12px; font-size: 12px; font-weight: bold; margin-top: 8px; border: 1px solid #c8e6c9; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th { background-color: #f1f8e9; text-align: left; padding: 12px; border-bottom: 2px solid #81c784; }
+        td { padding: 12px; border-bottom: 1px solid #eee; }
+        .alert { color: #2e7d32; font-weight: bold; }
+        .footer { text-align: center; font-size: 12px; color: #888; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>ROP Ordering Practices Analysis</h1>
+            <p>Targeted Action Plan | Month Ending April 2026</p>
+        </div>
+
+        <div class="kpi-row">
+            <div class="kpi-card">
+                <div class="kpi-value">10.36%</div>
+                <div class="kpi-label">Order Change Rate</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-value">94.23%</div>
+                <div class="kpi-label">Inventory Completion</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-value">8</div>
+                <div class="kpi-label">Transfer Occurrences</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-value">0%</div>
+                <div class="kpi-label">Order Revisions</div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Top 5 Action Items by Location</h2>
+            
+            <div class="action-item">
+                <div class="ref-tag">5a</div>
+                <div class="action-content">
+                    <strong>Trend Analysis & System Trust</strong>
+                    Coach on reducing manual overrides. High intervention rates indicate a lack of trust in ROP proposals.
+                    <div class="location-badge">#25063 La Grange Hwy 29</div> <div class="location-badge">#5031 Columbus Airport</div>
+                </div>
+            </div>
+
+            <div class="action-item">
+                <div class="ref-tag">5d</div>
+                <div class="action-content">
+                    <strong>Prevent Over-Stocking</strong>
+                    Compare "Approved" vs "Proposed" cases. These sites are over-ordering, leading to higher food waste and carrying costs.
+                    <div class="location-badge">#6080 Columbus-Victory</div> <div class="location-badge">#2435 Phenix City Bypass</div>
+                </div>
+            </div>
+
+            <div class="action-item">
+                <div class="ref-tag">5c</div>
+                <div class="action-content">
+                    <strong>Eliminate "Tweaking"</strong>
+                    End the practice of +/- 1 case manual changes. This indicates micromanagement of the proposal rather than strategic adjustment.
+                    <div class="location-badge">#455 Columbus-Macon</div> <div class="location-badge">#11545 LaGrange-Commerce</div>
+                </div>
+            </div>
+
+            <div class="action-item">
+                <div class="ref-tag">5e</div>
+                <div class="action-content">
+                    <strong>Review Integrity (Pre-Confirmation)</strong>
+                    Review order changes *before* submission. High regression here suggests a breakdown in the manager's final review process.
+                    <div class="location-badge">#5031 Columbus Airport</div> <div class="location-badge">#2435 Phenix City Bypass</div>
+                </div>
+            </div>
+
+            <div class="action-item">
+                <div class="ref-tag">Pt 2</div>
+                <div class="action-content">
+                    <strong>Product Group Discipline</strong>
+                    Ensure every order has "YES" for all groups saved. Skipping groups blinds the system to actual usage needs.
+                    <div class="location-badge">#11545 LaGrange-Commerce</div> <div class="location-badge">#455 Columbus-Macon</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>High-Priority Intervention Sites</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Restaurant</th>
+                        <th>Specific Impact</th>
+                        <th>Page 6 Reference</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>5031 - Columbus City Airport</td>
+                        <td class="alert">136.36% Transfer Regression</td>
+                        <td>5e, 5a</td>
+                    </tr>
+                    <tr>
+                        <td>2435 - Phenix City Bypass</td>
+                        <td class="alert">133.33% Transfer Regression</td>
+                        <td>5e, 5d</td>
+                    </tr>
+                    <tr>
+                        <td>455 - Columbus-Macon</td>
+                        <td>Inconsistent Group Saving / Tweaking</td>
+                        <td>5c, Pt 2</td>
+                    </tr>
+                    <tr>
+                        <td>11545 - LaGrange-Commerce</td>
+                        <td>Order Micro-management</td>
+                        <td>5c, Pt 2</td>
+                    </tr>
+                    <tr>
+                        <td>25063 - La Grange Hwy 29</td>
+                        <td class="alert">100% Stability Regression</td>
+                        <td>5a</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="footer">
+            Data sourced from US ROP Restaurant Order Change Report | References map to Page 6 Recommendations
+        </div>
+    </div>
+</body>
+</html>
